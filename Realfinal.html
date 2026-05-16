@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Biboo's Dynamic 3D Space ✨</title>
+    <style>
+        :root {
+            --bg-start: #e2e8f0;
+            --bg-end: #cbd5e1;
+            --dark-space: linear-gradient(135deg, #090d16 0%, #111026 100%);
+            
+            /* Warna Tema Halaman */
+            --mint-dark: #115e59;
+            --purple-dark: #6b21a8;
+            --amber-dark: #9a3412;
+            --pink-dark: #9d174d;
+            --blue-dark: #1e40af;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Quicksand', system-ui, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--bg-start) 0%, var(--bg-end) 100%);
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            transition: background 0.8s ease;
+        }
+
+        /* --- SCREEN 1: KUCING AWAL --- */
+        #screen1 {
+            position: absolute;
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            cursor: pointer;
+            background: linear-gradient(135deg, #fef08a 0%, #f9a8d4 100%);
+            transition: transform 0.8s cubic-bezier(0.76, 0, 0.24, 1);
+            z-index: 10;
+        }
+
+        .cat-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transform: translateY(100%);
+            animation: popUp 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+            margin-bottom: -5px;
+        }
+
+        .signboard {
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            color: white;
+            padding: 16px 32px;
+            border-radius: 20px;
+            font-size: 20px;
+            font-weight: 700;
+            text-align: center;
+            box-shadow: 0 10px 0 #2563eb, 0 15px 25px rgba(139, 92, 246, 0.3);
+            border: 4px solid #fff;
+            z-index: 2;
+            animation: float 2.5s infinite ease-in-out;
+        }
+
+        .cat-illustration {
+            width: 140px;
+            height: 105px;
+            background: #ffffff;
+            border-radius: 80px 80px 0 0;
+            position: relative;
+            margin-top: -10px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+        }
+
+        .cat-illustration::before, .cat-illustration::after {
+            content: '';
+            position: absolute;
+            top: -8px;
+            width: 0;
+            height: 0;
+            border-left: 18px solid transparent;
+            border-right: 18px solid transparent;
+            border-bottom: 26px solid #ffffff;
+        }
+        .cat-illustration::before { left: 12px; transform: rotate(-12deg); }
+        .cat-illustration::after { right: 12px; transform: rotate(12deg); }
+
+        .eye {
+            width: 10px;
+            height: 10px;
+            background: #1e293b;
+            border-radius: 50%;
+            position: absolute;
+            top: 40px;
+            animation: blink 3.5s infinite;
+        }
+        .eye.left { left: 40px; }
+        .eye.right { right: 40px; }
+
+        .blush {
+            width: 16px;
+            height: 7px;
+            background: #fca5a5;
+            border-radius: 50%;
+            position: absolute;
+            top: 50px;
+            opacity: 0.6;
+        }
+        .blush.left { left: 22px; }
+        .blush.right { right: 22px; }
+
+        /* --- SCREEN 2: UTAMA --- */
+        #screen2 {
+            position: absolute;
+            width: 100%;
+            height: 100vh;
+            background: var(--dark-space);
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            justify-content: center;
+            gap: 40px;
+            padding: 20px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s ease;
+            z-index: 2;
+        }
+
+        /* --- DESAIN LAMPU DUDUK --- */
+        .desk-lamp {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            pointer-events: auto;
+        }
+
+        .lamp-shade {
+            width: 70px;
+            height: 50px;
+            background: #475569;
+            border-radius: 20px 20px 5px 5px;
+            position: relative;
+            transition: all 0.4s ease;
+            z-index: 4;
+        }
+
+        .lamp-bulb {
+            width: 30px;
+            height: 20px;
+            background: #334155;
+            border-radius: 0 0 15px 15px;
+            position: absolute;
+            bottom: -10px;
+            left: 20px;
+            transition: all 0.4s ease;
+            z-index: 3;
+        }
+
+        .lamp-switch {
+            width: 12px;
+            height: 12px;
+            background: #ef4444;
+            border-radius: 50%;
+            position: absolute;
+            bottom: -5px;
+            right: 5px;
+            cursor: pointer;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+            z-index: 5;
+            transition: transform 0.1s;
+        }
+        .lamp-switch:active { transform: scale(0.8); }
+
+        .lamp-pole {
+            width: 6px;
+            height: 90px;
+            background: #94a3b8;
+            position: relative;
+            z-index: 2;
+        }
+
+        .lamp-base {
+            width: 60px;
+            height: 10px;
+            background: #334155;
+            border-radius: 5px 5px 0 0;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+            z-index: 2;
+        }
+
+        /* Wadah Kartu Utama */
+        .main-card {
+            width: 100%;
+            max-width: 410px;
+            border-radius: 28px;
+            padding: 24px;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            transform: scale(0.95);
+            transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.5s ease, border 0.5s ease;
+        }
+
+        .main-card.theme-slide1 { background: #e0f2f1; border: 2px solid #b2dfdb; box-shadow: 0 16px 30px rgba(17, 94, 89, 0.12); }
+        .main-card.theme-slide2 { background: #f3e5f5; border: 2px solid #e1bee7; box-shadow: 0 16px 30px rgba(107, 33, 168, 0.12); }
+        .main-card.theme-slide3 { background: #fffff0; border: 2px solid #fef08a; box-shadow: 0 16px 30px rgba(154, 52, 18, 0.12); }
+        .main-card.theme-slide4 { background: #fdf2f8; border: 2px solid #fbcfe8; box-shadow: 0 16px 30px rgba(157, 23, 77, 0.12); }
+        .main-card.theme-slide5 { background: #e3f2fd; border: 2px solid #bbdefb; box-shadow: 0 16px 30px rgba(30, 64, 175, 0.12); }
+
+        .slide {
+            display: none;
+            width: 100%;
+            opacity: 0;
+            transform: translateY(12px);
+            transition: all 0.4s ease-out;
+        }
+
+        .slide.active {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        h2 {
+            font-size: 20px;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 20px;
+            text-shadow: 1px 1px 0px rgba(255, 255, 255, 0.8);
+        }
+
+        .theme-slide1 h2 { color: var(--mint-dark); }
+        .theme-slide2 h2 { color: var(--purple-dark); }
+        .theme-slide3 h2 { color: var(--amber-dark); }
+        .theme-slide4 h2 { color: var(--pink-dark); }
+        .theme-slide5 h2 { color: var(--blue-dark); }
+
+        .todo-list {
+            list-style: none;
+            margin-bottom: 15px;
+            max-height: 220px;
+            overflow-y: auto;
+            padding: 4px;
+        }
+
+        .todo-item {
+            display: flex;
+            align-items: center;
+            background: #ffffff;
+            padding: 12px 14px;
+            border-radius: 14px;
+            margin-bottom: 12px;
+            position: relative;
+            transition: all 0.2s ease;
+            border: 1px solid rgba(0,0,0,0.04);
+        }
+
+        .theme-slide1 .todo-item { box-shadow: 0 6px 0 #a2d2ce, 0 8px 15px rgba(0,0,0,0.04); }
+        .theme-slide2 .todo-item { box-shadow: 0 6px 0 #d1b2d9, 0 8px 15px rgba(0,0,0,0.04); }
+        .theme-slide3 .todo-item { box-shadow: 0 6px 0 #fcd34d, 0 8px 15px rgba(0,0,0,0.04); }
+
+        .todo-item:hover { transform: translateY(-2px); }
+        .theme-slide1 .todo-item:hover { box-shadow: 0 8px 0 #a2d2ce, 0 10px 18px rgba(0,0,0,0.06); }
+        .theme-slide2 .todo-item:hover { box-shadow: 0 8px 0 #d1b2d9, 0 10px 18px rgba(0,0,0,0.06); }
+        .theme-slide3 .todo-item:hover { box-shadow: 0 8px 0 #fcd34d, 0 10px 18px rgba(0,0,0,0.06); }
+
+        .todo-item:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 rgba(0,0,0,0.1), 0 3px 5px rgba(0,0,0,0.04) !important;
+        }
+
+        .badge-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            margin-right: 12px;
+            flex-shrink: 0;
+            box-shadow: inset 0 -2px 0 rgba(0,0,0,0.1);
+        }
+
+        .play-btn {
+            background: #f59e0b;
+            color: white;
+            border: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            box-shadow: 0 3px 0 #b45309;
+            transition: all 0.1s;
+        }
+        .play-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #b45309; }
+        .play-btn.playing { background: #ef4444; box-shadow: 0 3px 0 #991b1b; }
+
+        .todo-item input[type="checkbox"] { width: 16px; height: 16px; margin-right: 12px; cursor: pointer; }
+        .theme-slide1 input[type="checkbox"] { accent-color: #14b8a6; }
+        .theme-slide2 input[type="checkbox"] { accent-color: #a855f7; }
+
+        .todo-item span { color: #334155; font-weight: 700; outline: none; flex-grow: 1; font-size: 14px; }
+
+        .song-details { display: flex; flex-direction: column; flex-grow: 1; margin-right: 8px;}
+        .song-title { font-weight: 700; color: #1e293b; font-size: 14px; outline: none;}
+        .song-artist { font-weight: 600; color: #64748b; font-size: 12px; margin-top: 1px; outline: none;}
+
+        /* --- GALERI FOTO --- */
+        .photo-gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            width: 100%;
+            margin-bottom: 15px;
+        }
+
+        .polaroid-frame {
+            background: white;
+            padding: 6px 6px 18px 6px;
+            border-radius: 10px;
+            box-shadow: 0 5px 0 #fbcfe8, 0 8px 12px rgba(0,0,0,0.06);
+            aspect-ratio: 3/4;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            border: 1px solid rgba(0,0,0,0.02);
+            transition: transform 0.2s;
+            cursor: pointer;
+        }
+        .polaroid-frame:hover { transform: translateY(-3px) rotate(2deg); }
+
+        .photo-placeholder {
+            width: 100%;
+            height: 100%;
+            background: #f8fafc;
+            border-radius: 4px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #94a3b8;
+            font-size: 10px;
+            font-weight: 700;
+            gap: 2px;
+            border: 2px dashed #e2e8f0;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .photo-placeholder img { width: 100%; height: 100%; object-fit: cover; }
+
+        .delete-photo-btn {
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            background: #ef4444;
+            color: white;
+            border: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            font-size: 9px;
+            cursor: pointer;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+            z-index: 5;
+        }
+
+        .upload-input { display: none; }
+
+        /* Tombol Utama */
+        .add-btn { padding: 12px; border-radius: 14px; cursor: pointer; font-weight: 700; width: 100%; font-size: 13px; transition: all 0.15s ease; border: none; }
+        .theme-slide1 .add-btn { background: #14b8a6; color: white; box-shadow: 0 5px 0 #0d9488; }
+        .theme-slide1 .add-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #0d9488; }
+        .theme-slide2 .add-btn { background: #a855f7; color: white; box-shadow: 0 5px 0 #9333ea; }
+        .theme-slide2 .add-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #9333ea; }
+        .theme-slide3 .add-btn { background: #f59e0b; color: white; box-shadow: 0 5px 0 #d97706; }
+        .theme-slide3 .add-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #d97706; }
+
+        /* Tombol Navigasi Lanjut 3D */
+        .next-btn { margin-top: 15px; border: none; padding: 14px; border-radius: 16px; cursor: pointer; font-weight: 700; font-size: 15px; transition: all 0.15s ease; width: 100%; color: white; }
+        .theme-slide1 .next-btn { background: #0f766e; box-shadow: 0 5px 0 #042f2e; }
+        .theme-slide1 .next-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #042f2e; }
+        .theme-slide2 .next-btn { background: #7e22ce; box-shadow: 0 5px 0 #4a044e; }
+        .theme-slide2 .next-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #4a044e; }
+        .theme-slide3 .next-btn { background: #c2410c; box-shadow: 0 5px 0 #7c2d12; }
+        .theme-slide3 .next-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #7c2d12; }
+        .theme-slide4 .next-btn { background: #be185d; box-shadow: 0 5px 0 #831843; }
+        .theme-slide4 .next-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #831843; }
+        .theme-slide5 .next-btn { background: #1d4ed8; box-shadow: 0 5px 0 #1e3a8a; }
+        .theme-slide5 .next-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #1e3a8a; }
+
+        textarea { width: 100%; height: 95px; padding: 14px; border-radius: 14px; border: 2px solid #bae6fd; background: #ffffff; resize: none; outline: none; font-size: 14px; font-weight: 600; box-shadow: inset 0 3px 0 rgba(0,0,0,0.05); }
+        .response-box { font-weight: 700; color: #1d4ed8; margin-top: 15px; padding: 14px; background: #ffffff; border-radius: 14px; font-size: 13px; line-height: 1.5; min-height: 50px; display: flex; align-items: center; justify-content: center; text-align: center; box-shadow: 0 5px 0 #bae6fd, 0 8px 12px rgba(0,0,0,0.02); border: 1px solid #bae6fd; transition: all 0.3s ease; }
+        .footer-text { margin-top: 20px; font-weight: 700; color: #ffffff; font-size: 16px; animation: pulse 2s infinite; }
+
+        @keyframes popUp { to { transform: translateY(0); } }
+        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+        @keyframes blink { 0%, 90%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.1); } }
+        @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.03); } }
+
+        /* REAKSI SAKLAR LAMPU MENYALA */
+        body.light-on #screen2 { background: transparent; }
+        body.light-on .lamp-shade { background: #fcd34d; }
+        body.light-on .lamp-bulb { background: #fffbeb; box-shadow: 0 15px 40px #fef08a, 0 25px 60px #fef08a; }
+        body.light-on .main-card { display: flex; transform: scale(1); }
+
+        body.light-on.bg-slide1 { background: linear-gradient(135deg, #a7f3d0 0%, #e0f2f1 100%); }
+        body.light-on.bg-slide2 { background: linear-gradient(135deg, #e9d5ff 0%, #f3e5f5 100%); }
+        body.light-on.bg-slide3 { background: linear-gradient(135deg, #fef08a 0%, #fffff0 100%); }
+        body.light-on.bg-slide4 { background: linear-gradient(135deg, #fbcfe8 0%, #fdf2f8 100%); }
+        body.light-on.bg-slide5 { background: linear-gradient(135deg, #bae6fd 0%, #e3f2fd 100%); }
+
+        @media (max-width: 600px) {
+            #screen2 { flex-direction: column-reverse; gap: 20px; justify-content: center; }
+            .lamp-pole { height: 50px; }
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght=600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <div id="screen1" onclick="goToScreen2()">
+        <div class="cat-container">
+            <div class="signboard">hi biboo, cek jadwal harianmu⚡</div>
+            <div class="cat-illustration">
+                <div class="eye left"></div>
+                <div class="eye right"></div>
+                <div class="blush left"></div>
+                <div class="blush right"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="screen2">
+        
+        <div class="main-card theme-slide1" id="mainCard">
+            
+            <div class="slide active" id="slide1">
+                <h2>📅 Daily Life Biboo</h2>
+                <div class="todo-list" id="list1">
+                    <div class="todo-item">
+                        <div class="badge-icon" style="background-color: #ccfbf1;">🛌</div>
+                        <input type="checkbox"> <span contenteditable="true">Bangun Tidur Segar</span>
+                    </div>
+                    <div class="todo-item">
+                        <div class="badge-icon" style="background-color: #fef9c3;">🍳</div>
+                        <input type="checkbox"> <span contenteditable="true">Makan Pagi Tepat Waktu</span>
+                    </div>
+                </div>
+                <button class="add-btn" onclick="addItem('list1', '💼', '#ccfbf1')">+ Tambah Agenda Baru</button>
+            </div>
+
+            <div class="slide" id="slide2">
+                <h2>🐾 Cat's Daily Life</h2>
+                <div class="todo-list" id="list2">
+                    <div class="todo-item">
+                        <div class="badge-icon" style="background-color: #fce7f3;">🐟</div>
+                        <input type="checkbox"> <span contenteditable="true">Minta Makanan Kaleng</span>
+                    </div>
+                </div>
+                <button class="add-btn" onclick="addItem('list2', '🐈', '#f3e8ff')">+ Tambah Agenda Kucing</button>
+            </div>
+
+            <div class="slide" id="slide3">
+                <h2>🎵 My Favorite Tracks</h2>
+                <div class="todo-list" id="list3" style="max-height: 180px;">
+                    <div class="todo-item" style="box-shadow: 0 6px 0 #fcd34d;">
+                        <div class="badge-icon" style="background-color: #fef08a;">🎧</div>
+                        <div class="song-details">
+                            <div class="song-title" id="localSongTitle">Belum ada lagu yang dimuat</div>
+                            <div class="song-artist">File Audio Lokal</div>
+                        </div>
+                        <button class="play-btn" id="localPlayBtn" onclick="toggleLocalAudio()">▶️</button>
+                    </div>
+                </div>
+                
+                <input type="file" id="audioFileInput" accept="audio/*" style="display: none;" onchange="loadLocalAudio(event)">
+                <button class="add-btn" onclick="document.getElementById('audioFileInput').click()">✨ Pilih File Musik (.mp3)</button>
+                <audio id="localAudioEngine"></audio>
+            </div>
+
+            <div class="slide" id="slide4">
+                <h2>📸 Captured Memories (Max 3)</h2>
+                <div class="photo-gallery-grid">
+                    <div class="polaroid-frame" onclick="triggerUpload(1)">
+                        <button class="delete-photo-btn" id="del-1" onclick="deletePhoto(event, 1)">✕</button>
+                        <div class="photo-placeholder" id="slot-1">
+                            <span>🖼️ Slot 1</span>
+                            <span>Upload</span>
+                        </div>
+                    </div>
+                    <div class="polaroid-frame" onclick="triggerUpload(2)">
+                        <button class="delete-photo-btn" id="del-2" onclick="deletePhoto(event, 2)">✕</button>
+                        <div class="photo-placeholder" id="slot-2">
+                            <span>🖼️ Slot 2</span>
+                            <span>Upload</span>
+                        </div>
+                    </div>
+                    <div class="polaroid-frame" onclick="triggerUpload(3)">
+                        <button class="delete-photo-btn" id="del-3" onclick="deletePhoto(event, 3)">✕</button>
+                        <div class="photo-placeholder" id="slot-3">
+                            <span>🖼️ Slot 3</span>
+                            <span>Upload</span>
+                        </div>
+                    </div>
+                </div>
+                <input type="file" id="photoFileInput" class="upload-input" accept="image/*" onchange="loadPhotoToSlot(event)">
+            </div>
+
+            <div class="slide" id="slide5">
+                <h2>How's your day? ✨</h2>
+                <textarea id="storyInput" placeholder="Ketik cerita atau tanya rekomendasi (misal: 'makan apa ya', 'nonton film apa', atau 'bosan ngapain ya')..." oninput="generateResponse()"></textarea>
+                <div class="response-box" id="responseText">Aku siap mendengarkan setiap ceritamu.. ❤️</div>
+            </div>
+
+            <button class="next-btn" onclick="nextSlide()">Halaman Berikutnya ✨</button>
+            <div class="footer-text">created by Jonathan</div>
+        </div>
+
+        <div class="desk-lamp">
+            <div class="lamp-shade">
+                <div class="lamp-bulb"></div>
+                <div class="lamp-switch" onclick="toggleLight()"></div>
+            </div>
+            <div class="lamp-pole"></div>
+            <div class="lamp-base"></div>
+        </div>
+
+    </div>
+
+    <audio id="bgMusicEngine" loop>
+        <source src="Nothing.mp3" type="audio/mp3">
+    </audio>
+
+    <script>
+        let currentSlide = 1;
+        let isLightOn = false;
+        let activeSlotTarget = null;
+        let isLocalPlaying = false;
+
+        const bgMusic = document.getElementById('bgMusicEngine');
+        bgMusic.volume = 0.15; 
+
+        function goToScreen2() {
+            document.getElementById('screen1').style.transform = 'translateY(-100%)';
+            document.getElementById('screen2').style.opacity = '1';
+            document.getElementById('screen2').style.pointerEvents = 'auto';
+        }
+
+        function toggleLight() {
+            isLightOn = !isLightOn;
+            if (isLightOn) {
+                document.body.classList.add('light-on');
+                updateThemeClasses();
+                if(!isLocalPlaying) {
+                    bgMusic.play().catch(e => console.log("Audio play blocked"));
+                }
+            } else {
+                document.body.classList.remove('light-on', 'bg-slide1', 'bg-slide2', 'bg-slide3', 'bg-slide4', 'bg-slide5');
+                stopLocalAudioExplicitly();
+                bgMusic.pause(); 
+            }
+        }
+
+        function updateThemeClasses() {
+            if (!isLightOn) return;
+            const card = document.getElementById('mainCard');
+            document.body.classList.remove('bg-slide1', 'bg-slide2', 'bg-slide3', 'bg-slide4', 'bg-slide5');
+            card.classList.remove('theme-slide1', 'theme-slide2', 'theme-slide3', 'theme-slide4', 'theme-slide5');
+            document.body.classList.add(`bg-slide${currentSlide}`);
+            card.classList.add(`theme-slide${currentSlide}`);
+        }
+
+        function addItem(listId, defaultEmoji, badgeColor) {
+            const list = document.getElementById(listId);
+            const newItem = document.createElement('div');
+            newItem.className = 'todo-item';
+            newItem.innerHTML = `<div class="badge-icon" style="background-color: ${badgeColor};">${defaultEmoji}</div><input type="checkbox"> <span contenteditable="true">Tulis rencana barumu..</span>`;
+            list.appendChild(newItem);
+            list.scrollTop = list.scrollHeight;
+        }
+
+        /* --- LOGIK MUSIK --- */
+        function loadLocalAudio(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const audioElement = document.getElementById('localAudioEngine');
+                const titleElement = document.getElementById('localSongTitle');
+                audioElement.src = URL.createObjectURL(file);
+                titleElement.innerText = file.name.replace(/\.[^/.]+$/, ""); 
+                audioElement.pause();
+                document.getElementById('localPlayBtn').innerHTML = "▶️";
+                document.getElementById('localPlayBtn').classList.remove('playing');
+                isLocalPlaying = false;
+                if(isLightOn) bgMusic.play();
+            }
+        }
+
+        function toggleLocalAudio() {
+            const audioElement = document.getElementById('localAudioEngine');
+            const btn = document.getElementById('localPlayBtn');
+            if (!audioElement.src) {
+                alert("Silakan pilih dan upload file musikmu terlebih dahulu menggunakan tombol di bawah! 🎶");
+                return;
+            }
+            if (isLocalPlaying) {
+                audioElement.pause();
+                btn.innerHTML = "▶️";
+                btn.classList.remove('playing');
+                isLocalPlaying = false;
+                if(isLightOn) bgMusic.play();
+            } else {
+                bgMusic.pause(); 
+                audioElement.play();
+                btn.innerHTML = "⏸️";
+                btn.classList.add('playing');
+                isLocalPlaying = true;
+            }
+        }
+
+        function stopLocalAudioExplicitly() {
+            const audioElement = document.getElementById('localAudioEngine');
+            const btn = document.getElementById('localPlayBtn');
+            audioElement.pause();
+            if(btn) {
+                btn.innerHTML = "▶️";
+                btn.classList.remove('playing');
+            }
+            isLocalPlaying = false;
+        }
+
+        /* --- MANAJEMEN FOTO --- */
+        function triggerUpload(slotNum) {
+            activeSlotTarget = slotNum;
+            document.getElementById('photoFileInput').click();
+        }
+
+        function loadPhotoToSlot(event) {
+            if (!activeSlotTarget) return;
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function() {
+                    const slot = document.getElementById(`slot-${activeSlotTarget}`);
+                    slot.innerHTML = `<img src="${reader.result}">`;
+                    document.getElementById(`del-${activeSlotTarget}`).style.display = 'flex';
+                }
+                reader.readAsDataURL(file);
+            }
+            event.target.value = ''; 
+        }
+
+        function deletePhoto(event, slotNum) {
+            event.stopPropagation(); 
+            const slot = document.getElementById(`slot-${slotNum}`);
+            slot.innerHTML = `<span>🖼️ Slot ${slotNum}</span><span>Upload</span>`;
+            document.getElementById(`del-${slotNum}`).style.display = 'none';
+        }
+
+        function nextSlide() {
+            if (!isLightOn) {
+                alert("Nyalakan lampunya dulu lewat saklar merah di bawah kap lampu! 💡");
+                return;
+            }
+            const current = document.getElementById(`slide${currentSlide}`);
+            current.style.opacity = '0';
+            current.style.transform = 'translateY(-10px)';
+            
+            setTimeout(() => {
+                current.classList.remove('active');
+                currentSlide = (currentSlide % 5) + 1;
+                updateThemeClasses();
+
+                const next = document.getElementById(`slide${currentSlide}`);
+                next.classList.add('active');
+                next.style.opacity = '0';
+                next.style.transform = 'translateY(12px)';
+                
+                setTimeout(() => {
+                    next.style.opacity = '1';
+                    next.style.transform = 'translateY(0)';
+                }, 40);
+            }, 350);
+        }
+
+        /* --- SENSOR DETEKSI WAKTU NYATA (REAL-TIME FOOD ADVICE) --- */
+        function getRealTimeFoodAdvice() {
+            const jamSekarang = new Date().getHours();
+            
+            const sarapan = ["Bubur Ayam hangat 🥣", "Nasi Uduk komplit 🍛", "Roti Bakar srikaya + Susu 🍞"];
+            const makanSiang = ["Ayam Geprek pedes mantap 🍗", "Soto Ayam kuah bening 🍜", "Nasi Padang lauk rendang 🥩"];
+            const makanMalam = ["Nasi Goreng spesial 🍳", "Bakso Kuah anget-anget 🍡", "Sate Ayam bumbu kacang 🍢"];
+            const camilanMalam = ["Martabak Manis 🥞", "Mi Instan kuah (jangan keseringan ya!) 🍜", "Camilan keripik / Susu hangat 🥛"];
+
+            if (jamSekarang >= 5 && jamSekarang < 11) {
+                let menu = sarapan[Math.floor(Math.random() * sarapan.length)];
+                return `Jam segini enaknya sarapan ${menu} biar makin semangat mengawali hari! ☀️`;
+            } else if (jamSekarang >= 11 && jamSekarang < 16) {
+                let menu = makanSiang[Math.floor(Math.random() * makanSiang.length)];
+                return `Udah jam siang nih, paling pas makan ${menu} biar tenagamu keisi penuh lagi! 💪`;
+            } else if (jamSekarang >= 16 && jamSekarang < 24) {
+                let menu = makanMalam[Math.floor(Math.random() * makanMalam.length)];
+                return `Buat makan malam hari ini, mending cobain ${menu}. Nikmat banget dimakan santai! 🌃`;
+            } else {
+                let menu = camilanMalam[Math.floor(Math.random() * camilanMalam.length)];
+                return `Wah udah tengah malam.. Kalau laper bgt boleh coba ${menu}, habis itu langsung tidur ya! 🛌`;
+            }
+        }
+
+        /* --- FITUR BARU: REKOMENDASI NON-MAKANAN --- */
+        function getRealTimeActivityAdvice(type) {
+            const jamSekarang = new Date().getHours();
+            
+            if (type === 'nonton') {
+                const filmSiang = ["Film Anime Ghibli yang adem 🪐", "Series Comedy biar seger 🎬", "Film Action biar gak ngantuk 🍿"];
+                const filmMalam = ["Film Horor seru bareng temen 👻", "Film Drama/Romance yang anget ☕", "Dokumenter santai sebelum tidur 🌙"];
+                
+                if (jamSekarang >= 6 && jamSekarang < 18) {
+                    return `Siang-siang begini enaknya nonton ${filmSiang[Math.floor(Math.random() * filmSiang.length)]} sambil nyemil! 🎞️`;
+                } else {
+                    return `Malam ini cocok banget buat marathon ${filmMalam[Math.floor(Math.random() * filmMalam.length)]}. Jangan begadang ya! 🎬`;
+                }
+            }
+            
+            if (type === 'aktivitas') {
+                if (jamSekarang >= 5 && jamSekarang < 12) {
+                    return "Pagi yang cerah! Coba deh dengerin lagu favorit sambil beresin kamar atau olahraga tipis-tipis biar badannya seger. 🏃‍♀️✨";
+                } else if (jamSekarang >= 12 && jamSekarang < 17) {
+                    return "Sore-sore gini seru kalau jalan-jalan cari angin keluar, atau kalau di rumah aja bisa main game kesukaanmu! 🎮";
+                } else {
+                    return "Udah malam, waktunya me-time! Kamu bisa baca buku, dengerin podcast santai, atau langsung selonjoran istirahat. 🛌💤";
+                }
+            }
+        }
+
+        /* --- SISTEM RESPONS DINAMIS --- */
+        function generateResponse() {
+            const text = document.getElementById('storyInput').value.toLowerCase();
+            const responseBox = document.getElementById('responseText');
+            
+            // Kategori Kata Kunci Pemicu
+            const foodKeywords = ["makan", "laper", "lapar", "kuliner", "rekomendasi menu", "enak"];
+            const watchKeywords = ["nonton", "gabut", "film", "bioskop", "sinopsis", "series"];
+            const activityKeywords = ["ngapain ya", "bosan", "bosen", "aktivitas", "kegiatan", "libur", "weekend"];
+
+            const keywords = {
+                sedih: ["sedih", "nangis", "gagal", "kecewa", "bad day", "buruk", "sakit hati"],
+                senang: ["senang", "bahagia", "seru", "happy", "berhasil", "menang", "lucu"],
+                capek: ["capek", "lelah", "pusing", "stres", "letih", "ngantuk", "malas"],
+                kangen: ["kangen", "rindu", "ingat", "biboo"]
+            };
+
+            const balasan = {
+                sedih: "Hey.. jangan sedih ya. Kamu udah ngelakuin yang terbaik kok hari ini. Peluk jauh! 🤗❤️",
+                senang: "Wah, aku ikut seneng dengernya! Semoga kebahagiaanmu hari ini nular terus ya! ✨🎉",
+                capek: "Hari yang berat ya? Istirahat gih, rebahan dulu. Kamu udah hebat banget hari ini! 🛌💤",
+                kangen: "Aku juga kangen banget sama kamu! Sini cerita lagi.. 🐱💖",
+                default: "Aku siap mendengarkan setiap ceritamu.. ❤️"
+            };
+
+            if (text.trim().length === 0) {
+                responseBox.innerText = balasan.default;
+                responseBox.style.color = "#1d4ed8";
+                return;
+            }
+
+            // PRIORITAS 1: Rekomendasi Makanan
+            if (foodKeywords.some(kata => text.includes(kata))) {
+                responseBox.innerText = getRealTimeFoodAdvice();
+                responseBox.style.color = "#ea580c"; // Jingga kuliner
+                return;
+            }
+
+            // PRIORITAS 2: Rekomendasi Tontonan/Film
+            if (watchKeywords.some(kata => text.includes(kata))) {
+                responseBox.innerText = getRealTimeActivityAdvice('nonton');
+                responseBox.style.color = "#8b5cf6"; // Ungu sinema
+                return;
+            }
+
+            // PRIORITAS 3: Rekomendasi Aktivitas/Mengatasi Kebosanan
+            if (activityKeywords.some(kata => text.includes(kata))) {
+                responseBox.innerText = getRealTimeActivityAdvice('aktivitas');
+                responseBox.style.color = "#10b981"; // Hijau produktif
+                return;
+            }
+
+            // PRIORITAS 4: Mood Jurnal biasa
+            for (let tipe in keywords) {
+                if (keywords[tipe].some(kata => text.includes(kata))) {
+                    responseBox.innerText = balasan[tipe];
+                    if(tipe === 'sedih') responseBox.style.color = "#ef4444";
+                    else if(tipe === 'senang') responseBox.style.color = "#16a34a";
+                    else if(tipe === 'capek') responseBox.style.color = "#ca8a04";
+                    else responseBox.style.color = "#ec4899";
+                    return;
+                }
+            }
+
+            if (text.trim().length > 15) {
+                responseBox.innerText = "Cerita yang menarik.. Aku dengerin terus kok di sini, lanjutin dong! 📝✨";
+                responseBox.style.color = "#1d4ed8";
+            } else {
+                responseBox.innerText = "Cerita lebih banyak lagi dong, aku dengerin nih... 🐱";
+                responseBox.style.color = "#1d4ed8";
+            }
+        }
+    </script>
+</body>
+</html>
